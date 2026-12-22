@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.db
+.coverage
+htmlcov/
+
+# Local breakpoint experiments
+/t2.py
+/t3.py

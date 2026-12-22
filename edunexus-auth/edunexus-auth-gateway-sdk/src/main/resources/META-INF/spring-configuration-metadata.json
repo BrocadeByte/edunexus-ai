@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "name": "edunexus.auth.gateway",
+      "type": "io.github.brocadebyte.edunexus.authsdk.gateway.config.AuthAutoConfiguration",
+      "sourceType": "io.github.brocadebyte.edunexus.authsdk.gateway.config.AuthProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "edunexus.auth.excludePath",
+      "type": "java.util.Set",
+      "description": "不用登录就能访问的路径，ant风格通配符",
+      "sourceType": "io.github.brocadebyte.edunexus.authsdk.gateway.config.AuthProperties",
+      "defaultValue": ""
+    }
+  ],
+  "hints": []
+}

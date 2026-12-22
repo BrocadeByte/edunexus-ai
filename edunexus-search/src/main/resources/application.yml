@@ -1,0 +1,28 @@
+server:
+  port: 8083  #端口
+  tomcat:
+    uri-encoding: UTF-8   #服务编码
+spring:
+  profiles:
+    active: local
+  application:
+    name: search-service
+edunexus:
+  swagger:
+    enable: true
+    package-path: io.github.brocadebyte.edunexus.search.controller
+    title: EduNexus 智能学习平台 - 搜索系统接口文档
+    description: 该服务包含课程搜索、兴趣推荐等相关功能
+    contact-name: BrocadeByte
+    contact-url: https://github.com/BrocadeByte/edunexus-platform
+    contact-email: ${EDUNEXUS_CONTACT_EMAIL:}
+    version: v1.0
+    enableResponseWrap: true
+  auth:
+    resource:
+      enable: true
+      includeLoginPaths:
+        - /interests/**
+        - /courses/admin
+  jdbc:
+    database: tj_search

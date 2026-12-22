@@ -1,0 +1,9 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+ io.github.brocadebyte.edunexus.common.autoconfigure.mq.MqConfig,\
+ io.github.brocadebyte.edunexus.common.autoconfigure.mvc.JsonConfig,\
+ io.github.brocadebyte.edunexus.common.autoconfigure.mvc.MvcConfig,\
+ io.github.brocadebyte.edunexus.common.autoconfigure.mvc.ParamCheckerConfig,\
+ io.github.brocadebyte.edunexus.common.autoconfigure.mybatis.MybatisConfig,\
+ io.github.brocadebyte.edunexus.common.autoconfigure.redisson.RedissonConfig,\
+ io.github.brocadebyte.edunexus.common.autoconfigure.swagger.Knife4jConfiguration, \
+ io.github.brocadebyte.edunexus.common.autoconfigure.xxljob.XxlJobConfig

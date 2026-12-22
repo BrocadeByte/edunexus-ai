@@ -1,0 +1,35 @@
+server:
+  port: 8092
+  tomcat:
+    uri-encoding: UTF-8
+spring:
+  profiles:
+    active: local
+  application:
+    name: promotion-service
+seata:
+  enabled: false
+edunexus:
+  swagger:
+    enable: true
+    enableResponseWrap: true
+    package-path: io.github.brocadebyte.edunexus.promotion.controller
+    title: EduNexus 智能学习平台 - 促销中心接口文档
+    description: 该服务包含优惠和促销相关功能
+    contact-name: BrocadeByte
+    contact-url: https://github.com/BrocadeByte/edunexus-platform
+    contact-email: ${EDUNEXUS_CONTACT_EMAIL:}
+    version: v1.0
+  jdbc:
+    database: tj_promotion
+  auth:
+    resource:
+      enable: true
+  mq:
+    listener:
+      retry:
+        stateless: false
+  promotion:
+    aes:
+      key: ${PROMOTION_AES_KEY}
+      iv: ${PROMOTION_AES_IV}

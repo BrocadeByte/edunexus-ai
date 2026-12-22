@@ -1,0 +1,53 @@
+server:
+  port: 8084
+  tomcat:
+    uri-encoding: UTF-8
+spring:
+  profiles:
+    active: local
+  application:
+    name: media-service
+edunexus:
+  swagger:
+    enable: true
+    package-path: io.github.brocadebyte.edunexus.media.controller
+    title: EduNexus 智能学习平台 - 媒资中心接口文档
+    description: 该服务包含图片管理和媒资管理等功能
+    contact-name: BrocadeByte
+    contact-url: https://github.com/BrocadeByte/edunexus-platform
+    contact-email: ${EDUNEXUS_CONTACT_EMAIL:}
+    version: v1.0
+    enableResponseWrap: true
+  auth:
+    resource:
+      enable: true
+      excludeLoginPaths:
+        - /medias/signature/play
+  jdbc:
+    database: tj_media
+  platform:
+    file: TENCENT
+    media: TENCENT
+  ali:
+    accessId: ${ALIYUN_ACCESS_KEY_ID:}
+    accessKey: ${ALIYUN_ACCESS_KEY_SECRET:}
+    oss:
+      endpoint: ${ALIYUN_OSS_ENDPOINT:}
+      bucket: ${ALIYUN_OSS_BUCKET:}
+  tencent:
+    appId: ${TENCENT_CLOUD_APP_ID:}
+    secretId: ${TENCENT_CLOUD_SECRET_ID:}
+    secretKey: ${TENCENT_CLOUD_SECRET_KEY:}
+    vod:
+      enable: true
+      vodValidSeconds: 7776000
+      region: ${TENCENT_VOD_REGION:ap-shanghai}
+      procedure: ${TENCENT_VOD_PROCEDURE:wisehub-base}
+      urlKey: ${TENCENT_VOD_URL_KEY:}
+      pfcg: ${TENCENT_VOD_PFCG:basicDrmPreset}
+    cos:
+      enable: true
+      region: ${TENCENT_COS_REGION:ap-nanjing}
+      bucket: ${TENCENT_COS_BUCKET:}
+      multipartUploadThreshold: 5242880
+      minimumUploadPartSize: 1048576

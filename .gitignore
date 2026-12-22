@@ -1,0 +1,43 @@
+# Created by .ignore support plugin (hsz.mobi)
+### Example user template template
+### Example user template
+
+# IntelliJ project files
+.idea
+*.iml
+out
+gen
+target
+*.class
+
+*.log
+.settings
+.project
+logs
+job
+
+templates
+
+# Local browser automation artifacts
+.playwright-cli/
+.playwright-npm-cache/
+
+# Local environment and credential material
+.env
+.env.*
+!.env.example
+!env.example.zh-CN
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Local personal document kept outside the public project history
+/简历.docx
+
+# Python local environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/

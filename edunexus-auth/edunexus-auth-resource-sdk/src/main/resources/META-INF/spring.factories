@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  io.github.brocadebyte.edunexus.authsdk.resource.config.ResourceInterceptorConfiguration, \
+  io.github.brocadebyte.edunexus.authsdk.resource.config.FeignRelayUserAutoConfiguration

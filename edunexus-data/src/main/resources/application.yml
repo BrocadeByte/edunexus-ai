@@ -1,0 +1,25 @@
+server:
+  port: 8093  #端口
+  tomcat:
+    uri-encoding: UTF-8   #服务编码
+spring:
+  profiles:
+    active: local
+  application:
+    name: data-service
+edunexus:
+  swagger:
+    enable: true
+    enableResponseWrap: true
+    package-path: io.github.brocadebyte.edunexus.data.controller
+    title: EduNexus 智能学习平台 - 数据中心接口文档
+    description: 该服务包含数据看板统计的功能
+    contact-name: BrocadeByte
+    contact-url: https://github.com/BrocadeByte/edunexus-platform
+    contact-email: ${EDUNEXUS_CONTACT_EMAIL:}
+    version: v1.0
+  jdbc:
+    database: tj_data
+  auth:
+    resource:
+      enable: true

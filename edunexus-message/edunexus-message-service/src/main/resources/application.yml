@@ -1,0 +1,36 @@
+server:
+  port: 8085
+  tomcat:
+    uri-encoding: UTF-8
+spring:
+  profiles:
+    active: local
+  application:
+    name: message-service
+edunexus:
+  swagger:
+    enable: true
+    enableResponseWrap: true
+    package-path: io.github.brocadebyte.edunexus.message.controller
+    title: EduNexus 智能学习平台 - 消息中心接口文档
+    description: 该服务用于站内信、通知管理和短信发送等功能
+    contact-name: BrocadeByte
+    contact-url: https://github.com/BrocadeByte/edunexus-platform
+    contact-email: ${EDUNEXUS_CONTACT_EMAIL:}
+    version: v1.0
+  auth:
+    resource:
+      enable: true
+      excludeLoginPaths:
+        - /students/register
+        - /users/detail/{isStaff}
+        - /users/list
+        - GET:/users/{id}
+        - /users/{id}/type
+        - /users/ids
+  jdbc:
+    database: tj_message
+  sms:
+    ali:
+      accessId: ${ALIYUN_SMS_ACCESS_KEY_ID:}
+      accessSecret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:}
