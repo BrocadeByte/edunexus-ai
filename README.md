@@ -99,23 +99,9 @@
 
 学生端通过 Spring Cloud Gateway 访问 FastAPI 服务。LangGraph 选择处理问题的 Agent，业务工具向 Java 微服务查询课程、进度和订单，回答通过 SSE 逐段返回。
 
-```mermaid
-flowchart TB
-    UI["Vue 3 学生端"] <-->|HTTP / SSE| GW["Spring Cloud Gateway"]
-    subgraph AI["智能学习助手"]
-        API["FastAPI · 身份与会话校验"]
-        API --> R{"意图路由"}
-        R -->|常用查询| C["学习咨询"]
-        R -->|其他问题| A["选择一个专家 Agent"]
-        C --> T["业务工具"]
-        A -->|需要平台数据| T
-        A <--> M["对话模型"]
-        API <--> DB[("MySQL · 消息、摘要、偏好")]
-        API <--> RD[("Redis · 缓存、租约、取消信号")]
-    end
-    GW <-->|HTTP / SSE| API
-    T --> S["课程 · 搜索 · 学习 · 交易 · 营销"]
-```
+![EduNexus AI 系统架构，展示学生端、网关、意图路由、对话模型、业务工具和存储服务之间的关系](docs/architecture.svg)
+
+[查看高清架构图](docs/architecture.svg)
 
 | 模块 | 技术 | 主要职责 |
 | --- | --- | --- |

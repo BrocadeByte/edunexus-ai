@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="675" viewBox="0 0 960 675" role="img" aria-labelledby="title desc">
+  <title id="title">EduNexus AI 系统架构</title>
+  <desc id="desc">Vue 学生端通过网关访问 FastAPI。服务使用 Redis 协调运行状态，在 MySQL 保存消息和偏好。LangGraph 将常用查询交给学习咨询 Agent，其他问题选择一个专家 Agent。Agent 按需调用模型和业务工具，工具连接 Java 微服务。</desc>
+
+  <rect width="960" height="675" rx="18" fill="#f7f9fc"/>
+  <rect x="12" y="122" width="936" height="431" rx="18" fill="#edf2ff" stroke="#d3def6"/>
+
+  <!-- Arrows are native paths so they do not depend on the font or HTML label width. -->
+  <g stroke="#657793" stroke-width="2.4" fill="none" stroke-linejoin="round">
+    <path d="M378 65H582"/>
+    <path d="M742 98V106Q742 114 734 114H488Q480 114 480 122V143"/>
+    <path d="M293 198H321M639 198H667"/>
+    <path d="M480 246V287M331 340H294M629 340H666"/>
+    <path d="M157 391V482Q157 494 169 494H321"/>
+    <path d="M767 391V414Q767 424 757 424H552Q542 424 542 434V448"/>
+    <path d="M840 399V448"/>
+    <path d="M480 530V576"/>
+  </g>
+  <g fill="#657793">
+    <path d="M368 65l12 -7v14zM592 65l-12 -7v14zM480 151l-7 -12h14z"/>
+    <path d="M284 198l12 -7v14zM330 198l-12 -7v14zM630 198l12 -7v14zM676 198l-12 -7v14z"/>
+    <path d="M480 296l-7 -12h14zM284 340l12 -7v14zM676 340l-12 -7v14z"/>
+    <path d="M330 494l-12 -7v14zM542 457l-7 -12h14z"/>
+    <path d="M840 391l-7 12h14zM840 457l-7 -12h14zM480 585l-7 -12h14z"/>
+  </g>
+
+  <g font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', Arial, sans-serif" text-anchor="middle" fill="#172b49">
+    <!-- Client and gateway -->
+    <g fill="#ffffff" stroke="#b5c5da" stroke-width="1.6">
+      <rect x="70" y="31" width="296" height="67" rx="12"/>
+      <rect x="594" y="31" width="296" height="67" rx="12"/>
+    </g>
+    <g font-size="22" font-weight="bold">
+      <text x="218" y="73">Vue 3 学生端</text>
+      <text x="742" y="73">Spring Cloud Gateway</text>
+    </g>
+    <text x="480" y="54" font-size="18" fill="#475b77">HTTP / SSE</text>
+
+    <!-- Session storage and request handling -->
+    <g fill="#ffffff" stroke="#a6bce0" stroke-width="1.6">
+      <rect x="32" y="151" width="250" height="94" rx="12"/>
+      <rect x="678" y="151" width="250" height="94" rx="12"/>
+    </g>
+    <rect x="332" y="152" width="296" height="94" rx="12" fill="#294ab0"/>
+    <g font-size="23" font-weight="bold">
+      <text x="157" y="190">Redis</text>
+      <text x="480" y="190" fill="#ffffff">FastAPI</text>
+      <text x="803" y="190">MySQL</text>
+    </g>
+    <g font-size="20" fill="#394e70">
+      <text x="157" y="223">缓存、租约、取消信号</text>
+      <text x="480" y="223" fill="#ffffff">身份与会话校验</text>
+      <text x="803" y="223">消息、摘要、学习偏好</text>
+    </g>
+
+    <!-- Routing and execution -->
+    <g fill="#ffffff" stroke="#a6bce0" stroke-width="1.6">
+      <rect x="32" y="291" width="250" height="100" rx="12"/>
+      <rect x="678" y="291" width="250" height="100" rx="12"/>
+      <rect x="678" y="458" width="250" height="72" rx="12"/>
+    </g>
+    <rect x="332" y="297" width="296" height="88" rx="12" fill="#294ab0"/>
+    <g font-size="23" font-weight="bold">
+      <text x="157" y="334">常用查询</text>
+      <text x="480" y="334" fill="#ffffff">LangGraph</text>
+      <text x="803" y="334">其他问题</text>
+      <text x="803" y="502">对话模型</text>
+    </g>
+    <g font-size="20" fill="#394e70">
+      <text x="157" y="367">学习咨询 Agent 直查</text>
+      <text x="480" y="367" fill="#ffffff">意图路由</text>
+      <text x="803" y="367">选择一个专家 Agent</text>
+      <text x="610" y="414" font-size="18">需要平台数据时</text>
+    </g>
+    <rect x="332" y="458" width="296" height="72" rx="12" fill="#087668"/>
+    <text x="480" y="502" font-size="23" font-weight="bold" fill="#ffffff">12 项业务工具</text>
+
+    <!-- Platform services -->
+    <rect x="117" y="586" width="726" height="65" rx="12" fill="#e1f5ef" stroke="#81bfaf" stroke-width="1.6"/>
+    <text x="480" y="627" font-size="22" fill="#065d53">Java 微服务　|　课程 · 搜索 · 学习 · 交易 · 营销</text>
+  </g>
+</svg>
