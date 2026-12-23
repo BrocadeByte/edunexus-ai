@@ -1,117 +1,274 @@
-# EduNexus 智能学习平台
+<a id="top"></a>
+<h1 align="center">EduNexus AI · 智能学习平台</h1>
 
-**EduNexus AI 学习助手** 将课程推荐、学习进度查询和技术答疑放在同一个对话里。学生可以查询本周还剩多少学习任务，也可以选中一门课后追问“这门课适合我吗？”助手通过业务接口查询学习记录，结合会话上下文和已保存的学习偏好生成回答。
+<p align="center">
+  <strong>把课表、学习计划和课程问答放进同一段对话</strong>
+</p>
 
-[Agent 源码](edunexus-ai-agent/) · [工作流](edunexus-ai-agent/app/graph/builder.py) · [业务工具](edunexus-ai-agent/app/tools/factory.py) · [对话记忆](edunexus-ai-agent/app/memory/) · [前端](edunexus-portal/)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%E2%80%933.13-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python 3.11 至 3.13"/>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&amp;logo=langgraph&amp;logoColor=white" alt="LangGraph"/>
+  <img src="https://img.shields.io/badge/Java-17-B45309?style=for-the-badge" alt="Java 17"/>
+  <img src="https://img.shields.io/badge/Spring_Cloud-599225?style=for-the-badge&amp;logo=spring&amp;logoColor=white" alt="Spring Cloud"/>
+  <img src="https://img.shields.io/badge/Vue-3-318763?style=for-the-badge&amp;logo=vuedotjs&amp;logoColor=white" alt="Vue 3"/>
+</p>
 
-## 一次提问如何得到回答
+<p align="center">
+  <a href="#highlights">核心亮点</a> ·
+  <a href="#architecture">系统架构</a> ·
+  <a href="#agents">意图路由</a> ·
+  <a href="#memory">对话记忆</a> ·
+  <a href="#start">本地启动</a> ·
+  <a href="#api">接口与排查</a> ·
+  <a href="#code">源码导航</a>
+</p>
 
-以 **“今天我该做什么？”** 为例，助手识别出待办查询后，直接调用 `query_my_action_items`。它并行查询课表、最近学习的课程、本周计划、今日积分、待支付订单和未使用的优惠券，按优先级整理待办。即使优惠券服务暂时不可用，学生仍能看到学习和订单提醒，回答也会标明缺失的数据来源。
+---
+
+## 今天先学什么？
+
+假设今天是周四，你计划这周学完 7 节《Java 集合框架》，目前学完了 2 节。课程还有 3 天到期。下面是助手根据这些示例数据整理的待办。
+
+> **学生**　今天我该做什么？
+>
+> **助手**　继续学习《Java 集合框架》　**紧急**<br/>
+> **原因**　课程将在 3 天后到期。本周已完成 2/7 节，按计划今天应至少完成到第 4 节。<br/>
+> **行动**　前往「个人中心 → 我的课程」继续学习。
+
+助手用课程 ID 把来自不同接口的“即将到期”和“进度落后”合成一条待办。周四的目标是 4 节，今天再学 2 节就能赶上进度。
+
+[查看待办计算与排序规则](edunexus-ai-agent/app/services/action_items.py) · [查看学习概览](edunexus-ai-agent/app/services/learning_overview.py)
+
+<a id="highlights"></a>
+
+## ✨ 核心亮点
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🧭 5 类 Agent，12 项业务工具
+
+每轮由一个 Agent 负责回答。查课表时读取个人学习记录，选课时搜索已上架课程，知识答疑时结合上下文讲解代码。
+
+“今天我该做什么？”这类常用问题可以直接查业务数据，省去模型选择工具的步骤。
+
+[工作流](edunexus-ai-agent/app/graph/builder.py) · [工具清单](edunexus-ai-agent/app/tools/factory.py)
+
+</td>
+<td width="50%" valign="top">
+
+### 📋 一次查询，汇总六项数据
+
+今日待办并行读取课表、最近学习、本周计划、今日积分、待支付订单和未使用优惠券。
+
+若优惠券服务超时，助手会标明缺失的来源，继续展示可用的课程和订单提醒。
+
+[数据聚合](edunexus-ai-agent/app/tools/business.py)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🧠 换个会话，沿用学习偏好
+
+同一会话保留近期原文和较早内容的摘要，必要时可以回查原话。开启长期记忆后，新会话也能沿用已保存的学习目标和举例习惯。
+
+[上下文管理](edunexus-ai-agent/CONTEXT_MEMORY.md) · [偏好提取](edunexus-ai-agent/app/memory/long_term.py)
+
+</td>
+<td width="50%" valign="top">
+
+### 🛒 先预览，再确认下单
+
+模型可以生成订单预览。用户明确确认后，独立接口校验用户、有效期和订单参数，再用幂等键防止重复下单。
+
+如果无法核实“第二门课”指哪一门，助手会先询问课程名称或编号。
+
+[课程选择](edunexus-ai-agent/app/memory/business.py) · [订单确认](edunexus-ai-agent/app/tools/confirmation.py)
+
+</td>
+</tr>
+</table>
+
+<a id="architecture"></a>
+
+## 🏗️ 系统架构
+
+学生端通过 Spring Cloud Gateway 访问 FastAPI 服务。LangGraph 选择处理问题的 Agent，业务工具向 Java 微服务查询课程、进度和订单，回答通过 SSE 逐段返回。
 
 ```mermaid
-flowchart TD
-    A["学生提问"] --> B["校验身份和会话归属"]
-    B --> C{"命中常用查询规则？"}
-    C -->|是| D["学习咨询 Agent 直接调用工具"]
-    C -->|否| E["结合上下文识别意图"]
-    E --> F["选择一个专家 Agent"]
-    F -->|需要业务数据| G["调用课程、学习、交易等服务"]
-    D --> G
-    F -->|直接回答| H["生成回答"]
-    G --> H
-    H --> I["通过 SSE 输出文本"]
-    I --> J["保存回答和卡片参数，提交成功后发送卡片"]
+flowchart TB
+    UI["Vue 3 学生端"] <-->|HTTP / SSE| GW["Spring Cloud Gateway"]
+    subgraph AI["智能学习助手"]
+        API["FastAPI · 身份与会话校验"]
+        API --> R{"意图路由"}
+        R -->|常用查询| C["学习咨询"]
+        R -->|其他问题| A["选择一个专家 Agent"]
+        C --> T["业务工具"]
+        A -->|需要平台数据| T
+        A <--> M["对话模型"]
+        API <--> DB[("MySQL · 消息、摘要、偏好")]
+        API <--> RD[("Redis · 缓存、租约、取消信号")]
+    end
+    GW <-->|HTTP / SSE| API
+    T --> S["课程 · 搜索 · 学习 · 交易 · 营销"]
 ```
 
-### 意图路由与工具调用
-
-LangGraph 每轮从 **5 类 Agent** 中选择一个执行。学习概览、今日待办、临期课程、待支付订单和临期优惠券支持规则直达。其他问题由模型选择 Agent，路由结果无法解析时再按规则判断。
-
-| Agent | 学生提问 | 处理方式 |
+| 模块 | 技术 | 主要职责 |
 | --- | --- | --- |
-| 课程推荐 `recommend` | 推荐一门适合入门的 Java 课 | 搜索已上架课程，结合课程详情说明推荐理由 |
-| 学习咨询 `consult` | 我这周的学习计划还差多少？ | 查询当前用户的学习计划与完成情况 |
-| 知识答疑 `knowledge` | ArrayList 和 LinkedList 怎么选？ | 结合问题和上下文解释原理，给出代码示例 |
-| 选课购买 `buy` | 帮我预览刚才第二门课的订单 | 确认课程指向，生成订单预览 |
-| 通用对话 `general` | 学累了，想休息一下 | 处理日常交流与一般性问题 |
+| [智能学习助手](edunexus-ai-agent/) | Python + FastAPI + LangGraph + LangChain | 路由、工具调用、对话记忆与流式输出 |
+| [数据与会话](edunexus-ai-agent/app/repositories/) | SQLAlchemy Async + Alembic + MySQL + Redis | 保存消息、记录执行状态、协调同一会话的并发写入 |
+| [网关](edunexus-gateway/)与[认证](edunexus-auth/) | Java 17 + Spring Boot 3.3.5 + Spring Cloud + Nacos | 请求转发、用户认证与服务发现 |
+| [学生端](edunexus-portal/) | Vue 3 + Vite + Pinia + Element Plus | 课程浏览、个人中心、对话和业务卡片 |
 
-[工具注册表](edunexus-ai-agent/app/tools/factory.py)收录 **12 项业务工具**。服务端注入当前用户身份，模型只需提供关键词、课程编号等业务参数。查看学习概览时，助手并行读取课表、最近学习、每周计划和今日积分，汇总进度并提示临期风险。
+<a id="agents"></a>
 
-### 从课程推荐到订单确认
+## 🧭 一轮对话由谁回答？
 
-1. **确定课程。** 启用会话记忆后，助手可根据已选课程解析“这门课”。如果学生说“第二门课”，但服务端无法核实前端卡片的展示顺序，助手会先询问课程名称或编号。
-2. **生成预览。** `pre_place_order` 生成订单预览卡片。模型没有直接创建订单的工具。
-3. **确认执行。** 用户明确确认后，独立的[确认服务](edunexus-ai-agent/app/tools/confirmation.py)校验用户归属、短期令牌、有效期和参数摘要，并使用稳定的幂等键防止重复下单。
+[路由节点](edunexus-ai-agent/app/graph/single_route.py)先匹配学习概览、今日待办、临期课程、待支付订单和临期优惠券这五类常用查询。其余问题由模型结合上下文返回结构化路由结果。模型路由不可用或解析失败时，系统再用[规则](edunexus-ai-agent/app/graph/routing.py)判断。
 
-## 会话上下文与跨会话记忆
-
-两个功能默认关闭，可分别启用。会话上下文解决“刚才说的是哪门课”，跨会话记忆解决“换个会话后，举例还用哪种语言”。
-
-|  | [会话上下文](edunexus-ai-agent/app/memory/context.py) | [跨会话学习偏好](edunexus-ai-agent/app/memory/long_term.py) |
+| Agent | 可以这样问 | 处理方式 |
 | --- | --- | --- |
-| 配置 | `CONTEXT_MEMORY_ENABLED=true` | `LONG_TERM_MEMORY_ENABLED=true` |
-| 保存内容 | 最近多轮原文、较早消息的增量摘要、课程选择状态 | 学习目标、技术基础、兴趣、学习时间、回答语言等有限字段 |
-| 写入时机 | 达到摘要阈值后压缩较早消息，记录摘要覆盖范围 | 明确要求记住时立即提取，普通对话在摘要推进或会话空闲后处理 |
-| 读取时机 | 构建当前会话上下文时加载，需要细节时[补查历史原文](edunexus-ai-agent/app/memory/retrieval.py) | 生成会话回答时按用户读取，在输入预算允许时加入上下文 |
+| 课程推荐 `recommend` | 我学过 Java 基础，下一门课选什么？ | 搜索已上架课程，结合课程详情说明推荐理由 |
+| 学习咨询 `consult` | 我最近在学什么？ | 汇总课表、最近学习、本周计划和今日积分 |
+| 知识答疑 `knowledge` | 为什么 HashMap 不能保证遍历顺序？ | 结合当前问题和对话上下文解释原理，给出示例 |
+| 选课购买 `buy` | 帮我看看这门课的订单价格 | 先确定课程，再调用 `pre_place_order` 生成预览 |
+| 通用对话 `general` | 学了一下午，有点累了 | 处理日常交流和一般性问题 |
 
-**跨会话示例**　在会话 A 说“请记住，我喜欢 Java，我偏好项目实战”，再新建会话 B 问“怎么练习集合框架？”。助手可以结合已保存的偏好，用 Java 项目练习来讲解。
+**业务数据如何隔离？** 服务端从可信上游获取当前用户身份，校验会话归属，再把用户和请求标识传给工具。模型只需提供课程编号、搜索词等业务参数。查询学习进度时，工具使用的是当前登录学生的身份。
 
-- 提取规则只匹配用户原话。摘要推进时，系统检查新覆盖的原始消息。会话空闲 30 分钟后，后台任务每分钟扫描待处理消息，补上尚未触发摘要的短对话。
-- 同一偏好以来源消息 ID 较新的记录为准，延迟处理的旧消息不会覆盖新偏好。数据保存在 MySQL，Redis 缓存最长 5 分钟。
-- 当前使用中文规则提取，复杂表述和自定义代号可能无法保存。规则直达的业务查询和无状态接口 `/chat/text` 不读取跨会话偏好。
+<a id="memory"></a>
 
-## 流式响应与会话管理
+## 🧠 助手什么时候记住信息？
 
-- **文本与卡片。** SSE 逐段发送文本。最终回答、卡片参数和运行状态在同一事务中提交，成功后再发送业务卡片。提交失败时返回错误事件。
-- **停止生成。** 同一会话通过 Redis 租约协调写入。本地事件和 Redis Pub/Sub 传递停止信号，后台每秒补查一次，模型暂时没有输出时也能响应取消。
-- **历史分页。** 首次默认返回最近 30 条消息，按时间正序展示。将响应中的 `nextBefore` 作为下一次请求的 `before` 参数即可向前翻页。
-- **性能排查。** 按 `request_id` 查找 [`chat_request_metrics`](edunexus-ai-agent/app/core/chat_metrics.py)，查看首段文本延迟、总耗时、模型调用、工具查询和持久化耗时。模型返回完整用量时还会记录 Token 数。
-
-## 主要接口
-
-以下为 Agent 服务直连路径，经过平台网关时加上 `/ais` 前缀。
-
-| 方法 | 路径 | 用途 |
+| | 会话上下文 | 跨会话学习偏好 |
 | --- | --- | --- |
-| POST | `/session` | 创建会话 |
-| POST | `/chat` | 发起 SSE 流式对话 |
-| POST | `/chat/stop?sessionId=…` | 停止生成 |
-| GET | `/session/{session_id}/messages?limit=30` | 分页读取历史消息 |
-| POST | `/tool-confirmations/{confirmation_id}/execute` | 执行用户已确认的操作 |
-| GET | `/health/live`、`/health/ready` | 检查进程存活状态及 Redis、Nacos 就绪情况 |
+| 典型问题 | “刚才选的那门课讲什么？” | “换个会话，还能用我习惯的语言举例吗？” |
+| 读取范围 | 当前用户的当前会话 | 同一用户的不同会话 |
+| 主要内容 | 近期原文、增量摘要、课程选择和[历史补查](edunexus-ai-agent/app/memory/retrieval.py)结果 | 兴趣、学习方向、技术基础、学习时间和讲解偏好等 |
+| 启用方式 | `CONTEXT_MEMORY_ENABLED=true` | `LONG_TERM_MEMORY_ENABLED=true` |
 
-## 项目组成
+两个开关默认关闭，可以分别启用。启用会话上下文后，系统只对新增的较早消息生成摘要，并记录已经覆盖到哪条消息。摘要失败时保留原有进度，下一轮可以继续处理。
 
-| 模块 | 技术与职责 |
-| --- | --- |
-| [智能学习助手](edunexus-ai-agent/) | Python 3.11–3.13 + FastAPI + LangGraph + LangChain + SQLAlchemy + MySQL + Redis |
-| [学习平台前端](edunexus-portal/) | Vue 3 + Vite，展示课程、学习记录、对话和业务卡片 |
-| [网关](edunexus-gateway/)与[认证服务](edunexus-auth/) | Java 17 + Spring Boot + Spring Cloud + Nacos，负责路由、鉴权和服务发现 |
-| [课程](edunexus-course/) · [搜索](edunexus-search/) · [学习](edunexus-learning/) | 提供课程信息、全文搜索、课表、学习计划和进度数据 |
-| [交易](edunexus-trade/) · [营销](edunexus-promotion/) · [支付](edunexus-pay/) | 处理订单、优惠券和支付业务 |
+**跨会话示例**
 
-## 本地运行 AI Agent
+1. 开启长期记忆，在会话 A 发送“请记住，我喜欢 Java，我偏好项目实战”。助手会列出实际保存的偏好。
+2. 用同一账号新建会话 B，问“怎么练习集合框架？”生成回答时，助手可以参考已保存的偏好，给出 Java 小项目练习。
+3. 若习惯改变，可以说“请记住，我更喜欢先讲原理”。同类偏好以较新的用户消息为准。
 
-在 Windows PowerShell 中从仓库根目录执行。单元测试可独立运行，无需模型密钥或外部服务。
+<details>
+<summary><strong>没有说“记住”，系统也会保存吗？</strong></summary>
+
+开启长期记忆后，系统会在两个时机检查普通对话中已完成轮次的用户原话。
+
+- **摘要更新后**，检查这次摘要新覆盖的原始消息。提取依据是学生说过的话，摘要文本只用于会话上下文。
+- **会话空闲满 30 分钟后**，后台任务每分钟扫描一次待处理消息，覆盖尚未触发摘要的短对话。
+
+偏好写入 MySQL，Redis 最多缓存 5 分钟，更新后会清除对应缓存。读取时按用户隔离，并受模型输入预算限制。删除会话不会同时清除已保存的跨会话偏好。
+
+当前使用中文规则提取有限字段，复杂表达和自定义代号可能无法保存。直接命中规则的业务查询和无状态接口 `/chat/text` 不读取这些偏好。
+
+</details>
+
+<a id="start"></a>
+
+## 🚀 本地启动
+
+### 1. 准备 Agent 环境
+
+使用 Python 3.11–3.13、MySQL 和 Redis。以下命令从仓库根目录的 Windows PowerShell 执行。
+
+> **数据库前提**　当前 [Alembic 迁移](edunexus-ai-agent/migrations/README.md)依赖平台已有的 `chat_session` 表。使用空库时，先准备平台基础表。升级已有数据库前请备份。
 
 ```powershell
 cd edunexus-ai-agent
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -e ".[dev]"
-.\.venv\Scripts\python -m pytest
-```
-
-联调前准备 MySQL 和 Redis。首次配置可从[中文配置模板](edunexus-ai-agent/env.example.zh-CN)创建本地文件，已有配置会保留。
-
-```powershell
+.\.venv\Scripts\python -m pip install -e .
 if (-not (Test-Path .env)) { Copy-Item env.example.zh-CN .env }
 ```
 
-在本地填写数据库、Redis、模型服务和业务接口配置。需要测试记忆时开启上文对应开关。真实凭据仅保存在本地或部署环境。执行数据库迁移后启动服务。
+参照[中文配置模板](edunexus-ai-agent/env.example.zh-CN)填写本地 `.env`，避免将真实凭据提交到 Git。
+
+| 用途 | 配置项 |
+| --- | --- |
+| 数据库与缓存 | `DATABASE_URL`、`REDIS_URL` |
+| 对话模型 | `MODEL_BASE_URL`、`MODEL_API_KEY`、`CHAT_MODEL` |
+| 课程与学习查询 | 课程、搜索、学习等服务的 `*_SERVICE_URL` |
+| 网关接入 | `NACOS_ENABLED`、`NACOS_SERVER_ADDR` 和可被网关访问的服务地址 |
+
+### 2. 迁移并启动服务
 
 ```powershell
 .\.venv\Scripts\python -m alembic upgrade head
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8094
 ```
 
-启动后打开 [OpenAPI 文档](http://127.0.0.1:8094/docs) 或检查 [服务状态](http://127.0.0.1:8094/health/ready)。通过网关联调时，需启用 Nacos 注册并启动对应的 Java 业务服务。更多细节见 [Agent 开发说明](edunexus-ai-agent/README.md) 和 [会话记忆配置](edunexus-ai-agent/CONTEXT_MEMORY.md)。
+打开 [OpenAPI 文档](http://127.0.0.1:8094/docs) 查看请求格式。[就绪接口](http://127.0.0.1:8094/health/ready)检查 Redis 和 Nacos 状态。数据库、模型和业务接口的连通性需要分别确认。
+
+### 3. 接入学生端
+
+上面的命令仅监听本机。网关在其他主机上运行时，需将监听地址和 Agent 注册到 Nacos 的实例地址调整为网关可达的内网地址。
+
+完整联调需要运行 Nacos、网关、认证和相关 Java 业务服务，并让 Agent 以 `ai-agent-service` 注册。通过可信网关传递用户身份，避免将 Agent 端口直接暴露到公网。
+
+前端默认使用 `api.edunexus.com`。如果使用自定义网关地址，请同时核对[普通请求配置](edunexus-portal/src/config/proxy.js)和[聊天流式请求地址](edunexus-portal/src/pages/layouts/index.vue)。从仓库根目录另开一个终端运行以下命令。
+
+```powershell
+cd edunexus-portal
+npm ci
+npm run dev
+```
+
+Vite 默认端口为 `18082`，实际访问地址以终端输出为准。
+
+<a id="api"></a>
+
+## 📡 接口与排查
+
+下表使用 Agent 直连路径。经过平台网关时加上 `/ais` 前缀，例如 `POST /ais/chat`。
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| POST | `/session` | 创建会话，取得 `sessionId` |
+| POST | `/chat` | 传入 `sessionId` 和 `question`，接收 SSE 事件 |
+| POST | `/chat/stop?sessionId=…` | 停止当前生成任务 |
+| GET | `/session/{session_id}/messages?limit=30` | 分页读取消息，下一页用 `nextBefore` 作为 `before` 参数 |
+| POST | `/tool-confirmations/{confirmation_id}/execute` | 执行用户确认的操作 |
+| GET | `/health/live`、`/health/ready` | 查看进程和依赖状态 |
+
+<details>
+<summary><strong>为什么先看到文字，稍后才收到课程或订单卡片？</strong></summary>
+
+文本通过 `1001` 事件逐段返回。最终回答、卡片参数和运行状态在同一事务中保存，提交成功后才发送 `1003` 卡片事件。提交失败时返回 `1004` 错误事件。客户端收到 `1002` 后结束本轮接收。
+
+</details>
+
+<details>
+<summary><strong>模型长时间没有输出，如何停止回答？</strong></summary>
+
+同一会话通过 Redis 租约协调写入。停止请求通过本地事件和 Redis Pub/Sub 通知正在生成回答的实例，后台还会每秒检查一次取消状态，无需等待下一个文本片段。
+
+</details>
+
+<details>
+<summary><strong>如何区分模型响应慢、工具查询慢和保存慢？</strong></summary>
+
+按 `request_id` 查找 `chat_request_metrics` 日志。先看首段文本延迟 `first_text_ms` 和总耗时 `total_ms`，再查看 `stage_ms` 中的路由、模型、工具和持久化耗时。部分阶段相互嵌套，不能直接相加。供应商返回完整用量时还会记录 Token 数。
+
+</details>
+
+<a id="code"></a>
+
+## 📁 源码导航
+
+| 想了解的实现 | 建议从这里开始 |
+| --- | --- |
+| 一条消息如何进入工作流 | [聊天接口](edunexus-ai-agent/app/api/chat.py) → [对话服务](edunexus-ai-agent/app/services/chat.py) → [LangGraph 工作流](edunexus-ai-agent/app/graph/builder.py) |
+| 如何向模型提供历史信息 | [会话准备](edunexus-ai-agent/app/services/chat_run.py) → [上下文构建](edunexus-ai-agent/app/memory/context.py) → [输入预算](edunexus-ai-agent/app/memory/budget.py) |
+| 如何从对话调用平台服务 | [工具定义](edunexus-ai-agent/app/tools/factory.py) → [工具执行](edunexus-ai-agent/app/tools/governance.py) → [微服务客户端](edunexus-ai-agent/app/clients/) |
+| 如何管理流式任务 | [运行状态](edunexus-ai-agent/app/memory/run_store.py) · [生命周期](edunexus-ai-agent/app/services/chat_lifecycle.py) · [请求指标](edunexus-ai-agent/app/core/chat_metrics.py) |
+
+[Agent 开发说明](edunexus-ai-agent/README.md) · [前端开发说明](edunexus-portal/README.md) · [返回顶部](#top)
